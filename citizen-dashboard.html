@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة المواطن - ROAD</title>
+    <script src="js/api.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap');
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+        body { background: linear-gradient(135deg, #00b4d8 0%, #0077b6 50%, #03045e 100%); min-height: 100vh; position: relative; }
+        body::before { content: ''; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: radial-gradient(circle at 20% 50%, rgba(0, 180, 216, 0.3), transparent 50%), radial-gradient(circle at 80% 80%, rgba(0, 119, 182, 0.4), transparent 50%); pointer-events: none; z-index: 0; }
+        
+        .navbar { background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-bottom: 1px solid rgba(255, 255, 255, 0.2); padding: 1rem 2rem; box-shadow: 0 4px 20px rgba(0,0,0,0.2); display: flex; justify-content: space-between; align-items: center; position: relative; z-index: 100; }
+        .navbar-brand { display: flex; align-items: center; gap: 0.8rem; font-size: 1.5rem; font-weight: 700; color: #ffffff; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.4); }
+        .navbar-user { display: flex; align-items: center; gap: 1.5rem; }
+        .user-info { text-align: left; }
+        .user-name { color: #ffffff; font-weight: 600; font-size: 1rem; text-shadow: 0 1px 5px rgba(0, 0, 0, 0.3); }
+        .user-points { color: rgba(255, 255, 255, 0.9); font-size: 0.85rem; font-weight: 500; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); }
+        .btn-logout { padding: 0.7rem 1.8rem; background: rgba(255, 255, 255, 0.25); border: 2px solid rgba(255, 255, 255, 0.4); border-radius: 12px; color: #ffffff; cursor: pointer; font-size: 0.95rem; font-weight: 600; transition: all 0.3s; text-shadow: 0 1px 5px rgba(0, 0, 0, 0.3); border: none; }
+        .btn-logout:hover { background: rgba(255, 255, 255, 0.35); transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3); }
+        
+        .container { max-width: 1200px; margin: 2rem auto; padding: 0 2rem; position: relative; z-index: 1; }
+        
+        .stats-card { background: rgba(255, 255, 255, 0.2); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); padding: 2rem; border-radius: 16px; margin-bottom: 2rem; box-shadow: 0 4px 20px rgba(0,0,0,0.15); border: 1px solid rgba(255, 255, 255, 0.3); display: flex; justify-content: space-around; text-align: center; flex-wrap: wrap; gap: 1rem; }
+        .stat-item h3 { color: #ffffff; font-size: 0.9rem; margin-bottom: 0.5rem; font-weight: 500; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); }
+        .stat-item p { font-size: 2rem; font-weight: 700; color: #ffffff; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.4); }
+        
+        .card { background: rgba(255, 255, 255, 0.2); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); padding: 2rem; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.15); margin-bottom: 2rem; border: 1px solid rgba(255, 255, 255, 0.3); }
+        .card h2 { margin-bottom: 1.5rem; color: #ffffff; font-weight: 700; font-size: 1.6rem; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.4); }
+        
+        .form-group { margin-bottom: 1.5rem; }
+        .form-group label { display: block; color: #ffffff; margin-bottom: 0.5rem; font-weight: 600; font-size: 0.95rem; text-shadow: 0 1px 5px rgba(0, 0, 0, 0.3); }
+        .form-group input, .form-group textarea { width: 100%; padding: 1rem; background: rgba(255, 255, 255, 0.25); border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 12px; font-size: 1rem; color: #0f172a; font-family: 'Cairo', sans-serif; font-weight: 500; transition: all 0.3s; }
+        .form-group textarea { min-height: 120px; resize: vertical; }
+        .form-group input:focus, .form-group textarea:focus { outline: none; background: rgba(255, 255, 255, 0.35); border-color: rgba(255, 255, 255, 0.5); }
+        
+        .btn { padding: 1rem 2rem; background: rgba(255, 255, 255, 0.9); border: none; border-radius: 12px; color: #0f172a; font-size: 1rem; font-weight: 700; cursor: pointer; transition: all 0.3s; }
+        .btn:hover { background: #ffffff; transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3); }
+        .btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+        
+        .report-item { background: rgba(255, 255, 255, 0.25); padding: 1.5rem; border-radius: 12px; margin-bottom: 1rem; border: 1px solid rgba(255, 255, 255, 0.3); transition: all 0.3s; }
+        .report-item:hover { background: rgba(255, 255, 255, 0.35); transform: translateY(-2px); }
+        .report-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 1rem; }
+        .report-id { color: rgba(255, 255, 255, 0.8); font-size: 0.85rem; font-weight: 600; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); }
+        .report-date { color: rgba(255, 255, 255, 0.7); font-size: 0.85rem; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); }
+        .report-desc { color: #0f172a; font-size: 1rem; margin-bottom: 0.8rem; font-weight: 500; line-height: 1.6; }
+        .report-location { color: rgba(15, 23, 42, 0.8); font-size: 0.9rem; margin-bottom: 0.8rem; font-weight: 500; }
+        .report-status { display: inline-block; padding: 0.4rem 1rem; border-radius: 8px; font-size: 0.85rem; font-weight: 600; }
+        .status-pending { background: rgba(251, 191, 36, 0.3); color: #78350f; border: 1px solid rgba(251, 191, 36, 0.5); }
+        .status-progress { background: rgba(59, 130, 246, 0.3); color: #1e3a8a; border: 1px solid rgba(59, 130, 246, 0.5); }
+        .status-completed { background: rgba(34, 197, 94, 0.3); color: #14532d; border: 1px solid rgba(34, 197, 94, 0.5); }
+        
+        .report-image { max-width: 200px; border-radius: 8px; margin-top: 1rem; cursor: pointer; transition: transform 0.3s; }
+        .report-image:hover { transform: scale(1.05); }
+        
+        .no-reports { text-align: center; padding: 3rem; color: #ffffff; font-size: 1.1rem; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.4); }
+        
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.8); }
+        .modal-content { background: rgba(255, 255, 255, 0.95); margin: 5% auto; padding: 2rem; border-radius: 16px; max-width: 500px; position: relative; }
+        .close { color: #666; float: left; font-size: 2rem; font-weight: bold; cursor: pointer; }
+        .close:hover { color: #000; }
+        
+        .loading { text-align: center; padding: 2rem; color: #ffffff; font-size: 1.2rem; }
+        .error { background: rgba(220, 38, 38, 0.3); border: 1px solid rgba(220, 38, 38, 0.5); color: #ffffff; padding: 1rem; border-radius: 10px; margin-bottom: 1rem; text-align: center; }
+        .success { background: rgba(34, 197, 94, 0.3); border: 1px solid rgba(34, 197, 94, 0.5); color: #ffffff; padding: 1rem; border-radius: 10px; margin-bottom: 1rem; text-align: center; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-brand">
+            <img src="logo-main.png" alt="ROAD" style="height: 45px; margin-left: 10px; filter: drop-shadow(0 2px 8px rgba(0,0,0,0.3));">
+            <span>لوحة المواطن</span>
+        </div>
+        <div class="navbar-user">
+            <div class="user-info">
+                <div class="user-name" id="userName"></div>
+                <div class="user-points" id="userPoints"></div>
+            </div>
+            <button class="btn-logout" onclick="logout()">تسجيل الخروج</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="stats-card">
+            <div class="stat-item">
+                <h3>إجمالي بلاغاتي</h3>
+                <p id="totalReports">0</p>
+            </div>
+            <div class="stat-item">
+                <h3>قيد الانتظار</h3>
+                <p id="pendingReports">0</p>
+            </div>
+            <div class="stat-item">
+                <h3>قيد التنفيذ</h3>
+                <p id="progressReports">0</p>
+            </div>
+            <div class="stat-item">
+                <h3>مكتملة</h3>
+                <p id="completedReports">0</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>إبلاغ عن مشكلة جديدة</h2>
+            <div id="formMessage"></div>
+            <form id="reportForm" onsubmit="submitReport(event)">
+                <div class="form-group">
+                    <label>وصف المشكلة *</label>
+                    <textarea id="description" placeholder="صف المشكلة بالتفصيل..." required></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label>الموقع *</label>
+                    <input type="text" id="location" placeholder="مثال: الباحة - حي النزهة - شارع الملك فهد" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>الإحداثيات (اختياري)</label>
+                    <input type="text" id="coordinates" placeholder="20.0129, 41.4677">
+                    <button type="button" onclick="getLocation()" style="margin-top: 0.5rem; padding: 0.5rem 1rem; font-size: 0.9rem;">📍 تحديد موقعي الحالي</button>
+                </div>
+                
+                <div class="form-group">
+                    <label>صورة المشكلة (اختياري)</label>
+                    <input type="file" id="image" accept="image/*">
+                </div>
+                
+                <button type="submit" class="btn" id="submitBtn">إرسال البلاغ</button>
+                <div class="loading" id="submitLoading" style="display: none;">جاري الإرسال...</div>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>بلاغاتي</h2>
+            <div id="reportsContainer">
+                <div class="loading">جاري تحميل البلاغات...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentUser = API.getCurrentUser();
+        
+        // Check authentication
+        if (!currentUser || currentUser.role !== 'citizen') {
+            alert('يجب تسجيل الدخول كمواطن للوصول لهذه الصفحة');
+            window.location.href = 'login.html';
+        }
+
+        // Display user info
+        document.getElementById('userName').textContent = currentUser.fullname;
+        updateUserPoints();
+
+        // Load user reports
+        loadMyReports();
+
+        async function updateUserPoints() {
+            try {
+                const result = await API.getUser(currentUser.user_id);
+                if (result.success) {
+                    currentUser.points = result.user.points;
+                    API.setCurrentUser(currentUser);
+                    document.getElementById('userPoints').textContent = `النقاط: ${currentUser.points || 0}`;
+                }
+            } catch (error) {
+                console.error('Error updating points:', error);
+            }
+        }
+
+        async function loadMyReports() {
+            try {
+                const result = await API.getReportsByCitizen(currentUser.user_id);
+                
+                if (result.success) {
+                    displayReports(result.reports);
+                    updateStats(result.reports);
+                } else {
+                    showError('فشل تحميل البلاغات: ' + result.message);
+                }
+            } catch (error) {
+                showError('خطأ في تحميل البلاغات');
+                console.error(error);
+            }
+        }
+
+        function displayReports(reports) {
+            const container = document.getElementById('reportsContainer');
+            
+            if (reports.length === 0) {
+                container.innerHTML = '<div class="no-reports">لا توجد بلاغات حتى الآن</div>';
+                return;
+            }
+
+            let html = '';
+            reports.forEach(report => {
+                const statusClass = report.status === 'pending' ? 'status-pending' :
+                                  report.status === 'in-progress' ? 'status-progress' : 'status-completed';
+                const statusText = API.formatStatus(report.status);
+
+                html += `
+                    <div class="report-item">
+                        <div class="report-header">
+                            <span class="report-id">${report.report_id}</span>
+                            <span class="report-date">${API.formatDate(report.created_at)}</span>
+                        </div>
+                        <div class="report-desc">${report.description}</div>
+                        <div class="report-location">📍 ${report.location}</div>
+                        <span class="report-status ${statusClass}">${statusText}</span>
+                        ${report.contractor_name ? `<div style="margin-top: 0.5rem; color: rgba(15,23,42,0.8); font-weight: 500;">المقاول: ${report.contractor_name}</div>` : ''}
+                        ${report.image ? `<br><img src="${report.image}" class="report-image" onclick="showImageModal('${report.image}')" alt="صورة البلاغ">` : ''}
+                        ${report.status === 'completed' && report.before_image && report.after_image ? `
+                            <div style="margin-top: 1rem;">
+                                <strong style="color: #ffffff;">صور قبل وبعد:</strong><br>
+                                <img src="${report.before_image}" class="report-image" onclick="showImageModal('${report.before_image}')" alt="قبل">
+                                <img src="${report.after_image}" class="report-image" onclick="showImageModal('${report.after_image}')" alt="بعد">
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        function updateStats(reports) {
+            document.getElementById('totalReports').textContent = reports.length;
+            document.getElementById('pendingReports').textContent = reports.filter(r => r.status === 'pending').length;
+            document.getElementById('progressReports').textContent = reports.filter(r => r.status === 'in-progress').length;
+            document.getElementById('completedReports').textContent = reports.filter(r => r.status === 'completed').length;
+        }
+
+        async function submitReport(event) {
+            event.preventDefault();
+            
+            const description = document.getElementById('description').value.trim();
+            const location = document.getElementById('location').value.trim();
+            const coordinates = document.getElementById('coordinates').value.trim();
+            const imageInput = document.getElementById('image');
+            
+            // Show loading
+            document.getElementById('submitBtn').disabled = true;
+            document.getElementById('submitLoading').style.display = 'block';
+            hideFormMessage();
+            
+            try {
+                // Upload image if exists
+                let imageBase64 = '';
+                if (imageInput.files.length > 0) {
+                    imageBase64 = await API.uploadImage(imageInput);
+                }
+                
+                // Create report
+                const reportData = {
+                    citizen_id: currentUser.user_id,
+                    citizen_name: currentUser.fullname,
+                    citizen_phone: currentUser.phone,
+                    description,
+                    location,
+                    coordinates,
+                    image: imageBase64
+                };
+                
+                const result = await API.createReport(reportData);
+                
+                if (result.success) {
+                    showFormSuccess('تم إرسال البلاغ بنجاح! (+5 نقاط)');
+                    document.getElementById('reportForm').reset();
+                    
+                    // Reload reports and update points
+                    await loadMyReports();
+                    await updateUserPoints();
+                } else {
+                    showFormError(result.message);
+                }
+            } catch (error) {
+                showFormError('خطأ في إرسال البلاغ: ' + error.message);
+                console.error(error);
+            } finally {
+                document.getElementById('submitBtn').disabled = false;
+                document.getElementById('submitLoading').style.display = 'none';
+            }
+        }
+
+        function getLocation() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        const lat = position.coords.latitude.toFixed(4);
+                        const lng = position.coords.longitude.toFixed(4);
+                        document.getElementById('coordinates').value = `${lat}, ${lng}`;
+                        showFormSuccess('تم تحديد موقعك بنجاح');
+                    },
+                    (error) => {
+                        showFormError('فشل تحديد الموقع. الرجاء إدخاله يدوياً');
+                    }
+                );
+            } else {
+                showFormError('المتصفح لا يدعم تحديد الموقع');
+            }
+        }
+
+        function showImageModal(src) {
+            alert('عرض الصورة: ' + src);
+            window.open(src, '_blank');
+        }
+
+        function showFormError(message) {
+            const msgDiv = document.getElementById('formMessage');
+            msgDiv.className = 'error';
+            msgDiv.textContent = message;
+            msgDiv.style.display = 'block';
+        }
+
+        function showFormSuccess(message) {
+            const msgDiv = document.getElementById('formMessage');
+            msgDiv.className = 'success';
+            msgDiv.textContent = message;
+            msgDiv.style.display = 'block';
+            setTimeout(hideFormMessage, 5000);
+        }
+
+        function hideFormMessage() {
+            document.getElementById('formMessage').style.display = 'none';
+        }
+
+        function showError(message) {
+            console.error(message);
+        }
+
+        function logout() {
+            API.clearCurrentUser();
+            window.location.href = 'login.html';
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ROAD - منصة إصلاح الطرق</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #00b4d8 0%, #0077b6 50%, #03045e 100%);
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(0, 180, 216, 0.3), transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(0, 119, 182, 0.4), transparent 50%),
+                radial-gradient(circle at 40% 20%, rgba(3, 4, 94, 0.2), transparent 50%);
+            pointer-events: none;
+        }
+
+        .navbar {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 1rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .navbar-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .logo-infinity {
+            font-size: 4rem;
+            font-weight: 300;
+            color: white;
+            text-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+            transition: transform 0.3s;
+        }
+
+        .logo-infinity:hover {
+            transform: scale(1.1);
+        }
+
+        .logo-img {
+            height: 80px;
+            width: auto;
+            filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.4)) brightness(1.1);
+            transition: transform 0.3s;
+        }
+
+        .logo-img:hover {
+            transform: scale(1.05);
+        }
+
+        .logo-text {
+            color: white;
+            text-align: right;
+        }
+
+        .logo-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        .logo-subtitle {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn {
+            padding: 0.8rem 2rem;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        .btn-login {
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .btn-login:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-register {
+            background: rgba(255, 255, 255, 0.9);
+            color: #0f172a;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .btn-register:hover {
+            background: white;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 3rem 2rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-section {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            padding: 3rem;
+            border-radius: 24px;
+            margin-bottom: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .hero-content {
+            text-align: right;
+            color: white;
+        }
+
+        .hero-content h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            font-weight: 700;
+            color: #ffffff;
+            text-shadow: 0 2px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .hero-content .subtitle {
+            font-size: 1.4rem;
+            margin-bottom: 1.5rem;
+            color: #ffffff;
+            font-weight: 400;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .hero-content p {
+            font-size: 1.1rem;
+            line-height: 1.9;
+            color: #ffffff;
+            text-align: justify;
+            text-shadow: 0 1px 5px rgba(0, 0, 0, 0.3);
+        }
+
+        .stats-section {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            padding: 2.5rem;
+            border-radius: 24px;
+            margin-bottom: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .stats-section h3 {
+            font-size: 1.8rem;
+            margin-bottom: 2rem;
+            color: #ffffff;
+            text-align: center;
+            font-weight: 600;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 1024px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 640px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            padding: 1.5rem;
+            border-radius: 16px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s;
+        }
+
+        .stat-card:hover {
+            background: rgba(255, 255, 255, 0.35);
+            transform: translateY(-5px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+        }
+
+        .stat-card.completed:hover {
+            background: rgba(34, 197, 94, 0.3);
+        }
+
+        .stat-card.progress:hover {
+            background: rgba(59, 130, 246, 0.3);
+        }
+
+        .stat-card.pending:hover {
+            background: rgba(251, 191, 36, 0.3);
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .stat-label {
+            font-size: 1rem;
+            color: #ffffff;
+            font-weight: 500;
+            text-shadow: 0 1px 5px rgba(0, 0, 0, 0.3);
+        }
+            color: #0f172a; text-shadow: none;
+            font-weight: 600;
+        }
+
+        .features {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            padding: 2.5rem;
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .features h2 {
+            font-size: 1.8rem;
+            margin-bottom: 2rem;
+            color: #ffffff;
+            text-align: center;
+            font-weight: 600;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .feature-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .feature-item {
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            padding: 2rem;
+            border-radius: 16px;
+            text-align: right;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            transition: all 0.3s;
+        }
+
+        .feature-item:hover {
+            background: rgba(255, 255, 255, 0.35);
+            transform: translateY(-5px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+        }
+
+        .feature-item h3 {
+            font-size: 1.25rem;
+            margin-bottom: 0.8rem;
+            color: #ffffff;
+            font-weight: 600;
+            text-shadow: 0 1px 5px rgba(0, 0, 0, 0.3);
+        }
+
+        .feature-item p {
+            font-size: 1rem;
+            line-height: 1.7;
+            color: #ffffff;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+        }
+
+        .footer {
+            background: rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            color: white;
+            text-align: center;
+            padding: 2rem;
+            margin-top: 3rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .footer p {
+            margin: 0.5rem 0;
+            opacity: 0.9;
+        }
+
+        @media (max-width: 768px) {
+            .hero-content h1 {
+                font-size: 2.2rem;
+            }
+            
+            .hero-content .subtitle {
+                font-size: 1.1rem;
+            }
+            
+            .nav-buttons {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .btn {
+                padding: 0.7rem 1.5rem;
+                font-size: 0.95rem;
+            }
+
+            .logo-img {
+                height: 45px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-content">
+            <div class="logo-section">
+                <img src="logo-main.png" alt="ROAD Logo" style="height: 90px; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.4));">
+            </div>
+            <div class="nav-buttons">
+                <a href="login.html" class="btn btn-login">تسجيل الدخول</a>
+                <a href="register.html" class="btn btn-register">تسجيل جديد</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="hero-section">
+            <div class="hero-content">
+                <h1>منصة ROAD الإلكترونية</h1>
+                <p class="subtitle">نظام متكامل لإدارة ومتابعة إصلاح الطرق</p>
+                <p>
+                    نسعى من خلال هذه المنصة الإلكترونية إلى تحسين جودة البنية التحتية 
+                    وتطوير شبكة الطرق من خلال إشراك المواطنين والمقيمين في عملية الإبلاغ عن المشاكل 
+                    والتواصل المباشر مع المقاولين المعتمدين. تهدف المنصة إلى تعزيز الشفافية وتسريع 
+                    استجابة الجهات المختصة لمعالجة المشاكل الطارئة في الطرق.
+                </p>
+            </div>
+        </div>
+
+        <div class="stats-section">
+            <h3>إحصائيات المنصة</h3>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number" id="totalReports">0</div>
+                    <div class="stat-label">إجمالي البلاغات</div>
+                </div>
+                <div class="stat-card completed">
+                    <div class="stat-number" id="completedReports">0</div>
+                    <div class="stat-label">البلاغات المنجزة</div>
+                </div>
+                <div class="stat-card progress">
+                    <div class="stat-number" id="progressReports">0</div>
+                    <div class="stat-label">قيد التنفيذ</div>
+                </div>
+                <div class="stat-card pending">
+                    <div class="stat-number" id="pendingReports">0</div>
+                    <div class="stat-label">قيد الانتظار</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="features">
+            <h2>أهداف ومميزات المنصة</h2>
+            <div class="feature-list">
+                <div class="feature-item">
+                    <h3>سرعة الاستجابة</h3>
+                    <p>ربط البلاغات مباشرة بالمقاولين المعتمدين لتسريع عملية الإصلاح والصيانة وتقليل وقت الاستجابة</p>
+                </div>
+                <div class="feature-item">
+                    <h3>الدقة في تحديد المواقع</h3>
+                    <p>استخدام تقنية تحديد المواقع الجغرافية (GPS) لتحديد موقع المشكلة بدقة متناهية</p>
+                </div>
+                <div class="feature-item">
+                    <h3>المشاركة المجتمعية</h3>
+                    <p>تمكين المواطنين والمقيمين من المساهمة الفعالة في تحسين البنية التحتية لمنطقتهم</p>
+                </div>
+                <div class="feature-item">
+                    <h3>الشفافية الكاملة</h3>
+                    <p>متابعة دقيقة لحالة البلاغات من لحظة الإبلاغ حتى إتمام الإصلاح بشكل كامل</p>
+                </div>
+                <div class="feature-item">
+                    <h3>نظام التحفيز</h3>
+                    <p>نظام نقاط متطور لتشجيع المواطنين والمقاولين على المشاركة الفعالة</p>
+                </div>
+                <div class="feature-item">
+                    <h3>التوثيق الرسمي</h3>
+                    <p>توثيق جميع الأعمال بصور قبل وبعد الإصلاح لضمان الجودة والمتابعة</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <p><strong>منصة ROAD - نظام الإبلاغ عن مشاكل الطرق</strong></p>
+        <p>منطقة الباحة - المملكة العربية السعودية</p>
+        <p>© 2024 جميع الحقوق محفوظة</p>
+    </footer>
+
+    <script>
+        // Load statistics
+        function loadStatistics() {
+            const reports = JSON.parse(localStorage.getItem('reports') || '[]');
+            
+            const total = reports.length;
+            const completed = reports.filter(r => r.status === 'completed').length;
+            const progress = reports.filter(r => r.status === 'in-progress').length;
+            const pending = reports.filter(r => r.status === 'pending').length;
+            
+            // Animate numbers
+            animateNumber('totalReports', total);
+            animateNumber('completedReports', completed);
+            animateNumber('progressReports', progress);
+            animateNumber('pendingReports', pending);
+        }
+        
+        function animateNumber(elementId, target) {
+            const element = document.getElementById(elementId);
+            let current = 0;
+            const increment = Math.ceil(target / 20);
+            const timer = setInterval(() => {
+                current += increment;
+                if (current >= target) {
+                    current = target;
+                    clearInterval(timer);
+                }
+                element.textContent = current;
+            }, 50);
+        }
+
+        // Initialize demo accounts
+        function initializeDemoAccounts() {
+            let users = JSON.parse(localStorage.getItem('users') || '[]');
+            
+            const citizenExists = users.some(u => u.email === 'citizen@road.sa');
+            const contractorExists = users.some(u => u.email === 'contractor@road.sa');
+            
+            if (!citizenExists) {
+                users.push({
+                    id: 'user_citizen_demo',
+                    role: 'citizen',
+                    fullname: 'أحمد المواطن',
+                    phone: '0501234567',
+                    email: 'citizen@road.sa',
+                    password: '123456',
+                    company: '',
+                    license: '',
+                    created_at: new Date().toISOString()
+                });
+            }
+            
+            if (!contractorExists) {
+                users.push({
+                    id: 'user_contractor_demo',
+                    role: 'contractor',
+                    fullname: 'محمد المقاول',
+                    phone: '0507654321',
+                    email: 'contractor@road.sa',
+                    password: '123456',
+                    company: 'شركة الطرق المتطورة',
+                    license: 'LIC-2024-001',
+                    created_at: new Date().toISOString()
+                });
+            }
+            
+            const adminExists = users.some(u => u.email === 'admin@road.sa');
+            if (!adminExists) {
+                users.push({
+                    id: 'user_admin_demo',
+                    role: 'admin',
+                    fullname: 'مدير النظام',
+                    phone: '0500000000',
+                    email: 'admin@road.sa',
+                    password: 'admin123',
+                    company: '',
+                    license: '',
+                    created_at: new Date().toISOString()
+                });
+            }
+            
+            localStorage.setItem('users', JSON.stringify(users));
+            
+            let reports = JSON.parse(localStorage.getItem('reports') || '[]');
+            if (reports.length === 0) {
+                reports.push({
+                    id: 'report_demo_1',
+                    citizenId: 'user_citizen_demo',
+                    citizenName: 'أحمد المواطن',
+                    citizenPhone: '0501234567',
+                    description: 'حفرة كبيرة في الشارع الرئيسي تسبب خطورة على السيارات',
+                    location: 'الباحة - حي النزهة',
+                    coordinates: '20.0129, 41.4677',
+                    status: 'pending',
+                    createdAt: new Date(Date.now() - 86400000).toISOString(),
+                    contractorId: null,
+                    completedAt: null,
+                    hiddenBy: []
+                });
+                
+                reports.push({
+                    id: 'report_demo_2',
+                    citizenId: 'user_citizen_demo',
+                    citizenName: 'أحمد المواطن',
+                    citizenPhone: '0501234567',
+                    description: 'تشققات في الأسفلت بحاجة للإصلاح',
+                    location: 'الباحة - شارع الملك فهد',
+                    coordinates: '20.0148, 41.4685',
+                    status: 'pending',
+                    createdAt: new Date(Date.now() - 172800000).toISOString(),
+                    contractorId: null,
+                    completedAt: null,
+                    hiddenBy: []
+                });
+                
+                localStorage.setItem('reports', JSON.stringify(reports));
+            }
+        }
+        
+        initializeDemoAccounts();
+        loadStatistics();
+    </script>
+</body>
+</html>

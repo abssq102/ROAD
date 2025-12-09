@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة المقاول - ROAD</title>
+    <script src="js/api.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap');
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+        body { background: linear-gradient(135deg, #00b4d8 0%, #0077b6 50%, #03045e 100%); min-height: 100vh; position: relative; }
+        body::before { content: ''; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: radial-gradient(circle at 20% 50%, rgba(0, 180, 216, 0.3), transparent 50%), radial-gradient(circle at 80% 80%, rgba(0, 119, 182, 0.4), transparent 50%); pointer-events: none; z-index: 0; }
+        
+        .navbar { background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-bottom: 1px solid rgba(255, 255, 255, 0.2); padding: 1rem 2rem; box-shadow: 0 4px 20px rgba(0,0,0,0.2); display: flex; justify-content: space-between; align-items: center; position: relative; z-index: 100; }
+        .navbar-brand { display: flex; align-items: center; gap: 0.8rem; font-size: 1.5rem; font-weight: 700; color: #ffffff; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.4); }
+        .navbar-user { display: flex; align-items: center; gap: 1.5rem; }
+        .user-info { text-align: left; }
+        .user-name { color: #ffffff; font-weight: 600; font-size: 1rem; text-shadow: 0 1px 5px rgba(0, 0, 0, 0.3); }
+        .user-points { color: rgba(255, 255, 255, 0.9); font-size: 0.85rem; font-weight: 500; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); }
+        .btn-logout { padding: 0.7rem 1.8rem; background: rgba(255, 255, 255, 0.25); border: 2px solid rgba(255, 255, 255, 0.4); border-radius: 12px; color: #ffffff; cursor: pointer; font-size: 0.95rem; font-weight: 600; transition: all 0.3s; text-shadow: 0 1px 5px rgba(0, 0, 0, 0.3); border: none; }
+        .btn-logout:hover { background: rgba(255, 255, 255, 0.35); transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3); }
+        
+        .container { max-width: 1200px; margin: 2rem auto; padding: 0 2rem; position: relative; z-index: 1; }
+        
+        .stats-card { background: rgba(255, 255, 255, 0.2); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); padding: 2rem; border-radius: 16px; margin-bottom: 2rem; box-shadow: 0 4px 20px rgba(0,0,0,0.15); border: 1px solid rgba(255, 255, 255, 0.3); display: flex; justify-content: space-around; text-align: center; flex-wrap: wrap; gap: 1rem; }
+        .stat-item h3 { color: #ffffff; font-size: 0.9rem; margin-bottom: 0.5rem; font-weight: 500; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); }
+        .stat-item p { font-size: 2rem; font-weight: 700; color: #ffffff; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.4); }
+        
+        .tabs { display: flex; gap: 1rem; margin-bottom: 2rem; flex-wrap: wrap; }
+        .tab-btn { padding: 1rem 2rem; background: rgba(255, 255, 255, 0.2); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 12px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: all 0.3s; color: #ffffff; text-shadow: 0 1px 5px rgba(0, 0, 0, 0.3); }
+        .tab-btn.active { background: rgba(255, 255, 255, 0.9); color: #0f172a; text-shadow: none; }
+        .tab-btn:hover:not(.active) { background: rgba(255, 255, 255, 0.3); transform: translateY(-2px); }
+        
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        
+        .card { background: rgba(255, 255, 255, 0.2); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); padding: 2rem; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.15); margin-bottom: 2rem; border: 1px solid rgba(255, 255, 255, 0.3); }
+        .card h2 { margin-bottom: 1.5rem; color: #ffffff; font-weight: 700; font-size: 1.6rem; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.4); }
+        
+        .report-item { background: rgba(255, 255, 255, 0.25); padding: 1.5rem; border-radius: 12px; margin-bottom: 1rem; border: 1px solid rgba(255, 255, 255, 0.3); transition: all 0.3s; }
+        .report-item:hover { background: rgba(255, 255, 255, 0.35); transform: translateY(-2px); }
+        .report-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem; }
+        .report-id { color: rgba(255, 255, 255, 0.8); font-size: 0.85rem; font-weight: 600; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); }
+        .report-date { color: rgba(255, 255, 255, 0.7); font-size: 0.85rem; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); }
+        .report-desc { color: #0f172a; font-size: 1rem; margin-bottom: 0.8rem; font-weight: 500; line-height: 1.6; }
+        .report-location { color: rgba(15, 23, 42, 0.8); font-size: 0.9rem; margin-bottom: 0.8rem; font-weight: 500; }
+        .report-citizen { color: rgba(15, 23, 42, 0.8); font-size: 0.9rem; margin-bottom: 0.8rem; font-weight: 500; }
+        .report-status { display: inline-block; padding: 0.4rem 1rem; border-radius: 8px; font-size: 0.85rem; font-weight: 600; }
+        .status-pending { background: rgba(251, 191, 36, 0.3); color: #78350f; border: 1px solid rgba(251, 191, 36, 0.5); }
+        .status-progress { background: rgba(59, 130, 246, 0.3); color: #1e3a8a; border: 1px solid rgba(59, 130, 246, 0.5); }
+        .status-completed { background: rgba(34, 197, 94, 0.3); color: #14532d; border: 1px solid rgba(34, 197, 94, 0.5); }
+        
+        .report-image { max-width: 200px; border-radius: 8px; margin-top: 1rem; cursor: pointer; }
+        .report-image:hover { transform: scale(1.05); }
+        
+        .btn { padding: 0.8rem 1.5rem; background: rgba(255, 255, 255, 0.9); border: none; border-radius: 10px; color: #0f172a; font-size: 0.9rem; font-weight: 700; cursor: pointer; transition: all 0.3s; margin-left: 0.5rem; margin-top: 0.5rem; }
+        .btn:hover { background: #ffffff; transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3); }
+        .btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+        .btn-danger { background: rgba(220, 38, 38, 0.3); color: #7f1d1d; border: 1px solid rgba(220, 38, 38, 0.5); }
+        .btn-success { background: rgba(34, 197, 94, 0.3); color: #14532d; border: 1px solid rgba(34, 197, 94, 0.5); }
+        
+        .form-group { margin-bottom: 1.2rem; }
+        .form-group label { display: block; color: #ffffff; margin-bottom: 0.5rem; font-weight: 600; font-size: 0.95rem; text-shadow: 0 1px 5px rgba(0, 0, 0, 0.3); }
+        .form-group input { width: 100%; padding: 0.9rem; background: rgba(255, 255, 255, 0.25); border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 12px; font-size: 0.95rem; color: #0f172a; font-family: 'Cairo', sans-serif; font-weight: 500; }
+        
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.8); }
+        .modal-content { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(20px); margin: 3% auto; padding: 2rem; border-radius: 16px; max-width: 500px; position: relative; }
+        .close { color: #666; float: left; font-size: 2rem; font-weight: bold; cursor: pointer; line-height: 1; }
+        .close:hover { color: #000; }
+        
+        .loading { text-align: center; padding: 2rem; color: #ffffff; font-size: 1.2rem; }
+        .no-reports { text-align: center; padding: 3rem; color: #ffffff; font-size: 1.1rem; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.4); }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-brand">
+            <img src="logo-main.png" alt="ROAD" style="height: 45px; margin-left: 10px; filter: drop-shadow(0 2px 8px rgba(0,0,0,0.3));">
+            <span>لوحة المقاول</span>
+        </div>
+        <div class="navbar-user">
+            <div class="user-info">
+                <div class="user-name" id="userName"></div>
+                <div class="user-points" id="userPoints"></div>
+            </div>
+            <button class="btn-logout" onclick="logout()">تسجيل الخروج</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="stats-card">
+            <div class="stat-item">
+                <h3>البلاغات المتاحة</h3>
+                <p id="availableReports">0</p>
+            </div>
+            <div class="stat-item">
+                <h3>قيد التنفيذ</h3>
+                <p id="progressReports">0</p>
+            </div>
+            <div class="stat-item">
+                <h3>المكتملة</h3>
+                <p id="completedReports">0</p>
+            </div>
+            <div class="stat-item">
+                <h3>إجمالي نقاطي</h3>
+                <p id="totalPoints">0</p>
+            </div>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('available')">البلاغات المتاحة</button>
+            <button class="tab-btn" onclick="switchTab('my-reports')">بلاغاتي</button>
+        </div>
+
+        <div id="available-tab" class="tab-content active">
+            <div class="card">
+                <h2>البلاغات المتاحة للقبول</h2>
+                <div id="availableContainer">
+                    <div class="loading">جاري تحميل البلاغات...</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="my-reports-tab" class="tab-content">
+            <div class="card">
+                <h2>بلاغاتي الحالية</h2>
+                <div id="myReportsContainer">
+                    <div class="loading">جاري تحميل البلاغات...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Complete Report Modal -->
+    <div id="completeModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeCompleteModal()">&times;</span>
+            <h2 style="margin-bottom: 1.5rem; color: #0f172a;">إتمام البلاغ</h2>
+            <form id="completeForm" onsubmit="submitComplete(event)">
+                <input type="hidden" id="completeReportId">
+                <div class="form-group">
+                    <label>صورة قبل الإصلاح *</label>
+                    <input type="file" id="beforeImage" accept="image/*" required>
+                </div>
+                <div class="form-group">
+                    <label>صورة بعد الإصلاح *</label>
+                    <input type="file" id="afterImage" accept="image/*" required>
+                </div>
+                <button type="submit" class="btn" style="width: 100%;">إتمام البلاغ (+10 نقاط)</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let currentUser = API.getCurrentUser();
+        let availableReports = [];
+        let myReports = [];
+        
+        // Check authentication
+        if (!currentUser || currentUser.role !== 'contractor') {
+            alert('يجب تسجيل الدخول كمقاول للوصول لهذه الصفحة');
+            window.location.href = 'login.html';
+        }
+
+        // Display user info
+        document.getElementById('userName').textContent = currentUser.fullname;
+        updateUserInfo();
+
+        // Load data
+        loadAvailableReports();
+        loadMyReports();
+
+        async function updateUserInfo() {
+            try {
+                const result = await API.getUser(currentUser.user_id);
+                if (result.success) {
+                    currentUser.points = result.user.points;
+                    API.setCurrentUser(currentUser);
+                    document.getElementById('userPoints').textContent = `النقاط: ${currentUser.points || 0}`;
+                    document.getElementById('totalPoints').textContent = currentUser.points || 0;
+                }
+            } catch (error) {
+                console.error('Error updating user info:', error);
+            }
+        }
+
+        async function loadAvailableReports() {
+            try {
+                const result = await API.getAvailableReports(currentUser.user_id);
+                
+                if (result.success) {
+                    // Filter out hidden reports
+                    availableReports = result.reports.filter(report => 
+                        !report.hiddenBy || !report.hiddenBy.includes(currentUser.user_id)
+                    );
+                    displayAvailableReports(availableReports);
+                    document.getElementById('availableReports').textContent = availableReports.length;
+                } else {
+                    showError('فشل تحميل البلاغات المتاحة');
+                }
+            } catch (error) {
+                showError('خطأ في تحميل البلاغات');
+                console.error(error);
+            }
+        }
+
+        async function loadMyReports() {
+            try {
+                const result = await API.getReportsByContractor(currentUser.user_id);
+                
+                if (result.success) {
+                    myReports = result.reports;
+                    displayMyReports(myReports);
+                    
+                    const progressCount = myReports.filter(r => r.status === 'in-progress').length;
+                    const completedCount = myReports.filter(r => r.status === 'completed').length;
+                    
+                    document.getElementById('progressReports').textContent = progressCount;
+                    document.getElementById('completedReports').textContent = completedCount;
+                } else {
+                    showError('فشل تحميل بلاغاتي');
+                }
+            } catch (error) {
+                showError('خطأ في تحميل البلاغات');
+                console.error(error);
+            }
+        }
+
+        function displayAvailableReports(reports) {
+            const container = document.getElementById('availableContainer');
+            
+            if (reports.length === 0) {
+                container.innerHTML = '<div class="no-reports">لا توجد بلاغات متاحة حالياً</div>';
+                return;
+            }
+
+            let html = '';
+            reports.forEach(report => {
+                html += `
+                    <div class="report-item">
+                        <div class="report-header">
+                            <span class="report-id">${report.report_id}</span>
+                            <span class="report-date">${API.formatDate(report.created_at)}</span>
+                        </div>
+                        <div class="report-desc">${report.description}</div>
+                        <div class="report-location">📍 ${report.location}</div>
+                        <div class="report-citizen">👤 ${report.citizen_name} - ${report.citizen_phone}</div>
+                        ${report.image ? `<img src="${report.image}" class="report-image" alt="صورة البلاغ">` : ''}
+                        <div style="margin-top: 1rem;">
+                            <button class="btn btn-success" onclick="acceptReport('${report.report_id}')">قبول البلاغ</button>
+                            <button class="btn btn-danger" onclick="hideReport('${report.report_id}')">إخفاء</button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        function displayMyReports(reports) {
+            const container = document.getElementById('myReportsContainer');
+            
+            if (reports.length === 0) {
+                container.innerHTML = '<div class="no-reports">لا توجد بلاغات حالياً</div>';
+                return;
+            }
+
+            let html = '';
+            reports.forEach(report => {
+                const statusClass = report.status === 'in-progress' ? 'status-progress' : 'status-completed';
+                const statusText = API.formatStatus(report.status);
+
+                html += `
+                    <div class="report-item">
+                        <div class="report-header">
+                            <span class="report-id">${report.report_id}</span>
+                            <span class="report-date">${API.formatDate(report.created_at)}</span>
+                        </div>
+                        <div class="report-desc">${report.description}</div>
+                        <div class="report-location">📍 ${report.location}</div>
+                        <div class="report-citizen">👤 ${report.citizen_name} - ${report.citizen_phone}</div>
+                        <span class="report-status ${statusClass}">${statusText}</span>
+                        ${report.image ? `<br><img src="${report.image}" class="report-image" alt="صورة البلاغ">` : ''}
+                        ${report.status === 'in-progress' ? `
+                            <div style="margin-top: 1rem;">
+                                <button class="btn btn-success" onclick="openCompleteModal('${report.report_id}')">إتمام البلاغ</button>
+                            </div>
+                        ` : ''}
+                        ${report.status === 'completed' && report.before_image && report.after_image ? `
+                            <div style="margin-top: 1rem;">
+                                <strong style="color: #ffffff;">صور قبل وبعد:</strong><br>
+                                <img src="${report.before_image}" class="report-image" alt="قبل">
+                                <img src="${report.after_image}" class="report-image" alt="بعد">
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        async function acceptReport(report_id) {
+            if (!confirm('هل تريد قبول هذا البلاغ؟')) return;
+
+            try {
+                const result = await API.acceptReport(report_id, currentUser.user_id, currentUser.fullname);
+                
+                if (result.success) {
+                    alert('تم قبول البلاغ بنجاح!');
+                    await loadAvailableReports();
+                    await loadMyReports();
+                } else {
+                    alert('فشل قبول البلاغ: ' + result.message);
+                }
+            } catch (error) {
+                alert('خطأ في قبول البلاغ');
+                console.error(error);
+            }
+        }
+
+        async function hideReport(report_id) {
+            try {
+                const result = await API.hideReport(currentUser.user_id, report_id);
+                
+                if (result.success) {
+                    alert('تم إخفاء البلاغ');
+                    await loadAvailableReports();
+                } else {
+                    alert('فشل إخفاء البلاغ');
+                }
+            } catch (error) {
+                alert('خطأ في إخفاء البلاغ');
+                console.error(error);
+            }
+        }
+
+        function openCompleteModal(report_id) {
+            document.getElementById('completeReportId').value = report_id;
+            document.getElementById('completeModal').style.display = 'block';
+        }
+
+        function closeCompleteModal() {
+            document.getElementById('completeModal').style.display = 'none';
+            document.getElementById('completeForm').reset();
+        }
+
+        async function submitComplete(event) {
+            event.preventDefault();
+            
+            const report_id = document.getElementById('completeReportId').value;
+            const beforeImageInput = document.getElementById('beforeImage');
+            const afterImageInput = document.getElementById('afterImage');
+            
+            if (!beforeImageInput.files.length || !afterImageInput.files.length) {
+                alert('الرجاء إرفاق صورتي قبل وبعد');
+                return;
+            }
+
+            try {
+                // Upload images
+                const beforeImage = await API.uploadImage(beforeImageInput);
+                const afterImage = await API.uploadImage(afterImageInput);
+                
+                const result = await API.completeReport(report_id, currentUser.user_id, beforeImage, afterImage);
+                
+                if (result.success) {
+                    alert('تم إتمام البلاغ بنجاح! (+10 نقاط)');
+                    closeCompleteModal();
+                    await loadMyReports();
+                    await updateUserInfo();
+                } else {
+                    alert('فشل إتمام البلاغ: ' + result.message);
+                }
+            } catch (error) {
+                alert('خطأ في إتمام البلاغ: ' + error.message);
+                console.error(error);
+            }
+        }
+
+        function switchTab(tab) {
+            // Update tab buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            // Update tab content
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            document.getElementById(`${tab}-tab`).classList.add('active');
+        }
+
+        function showError(message) {
+            console.error(message);
+        }
+
+        function logout() {
+            API.clearCurrentUser();
+            window.location.href = 'login.html';
+        }
+    </script>
+</body>
+</html>

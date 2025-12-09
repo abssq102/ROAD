@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تسجيل الدخول - ROAD</title>
+    <script src="js/api.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap');
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+        body { background: linear-gradient(135deg, #00b4d8 0%, #0077b6 50%, #03045e 100%); min-height: 100vh; display: flex; align-items: center; justify-content: center; position: relative; }
+        body::before { content: ''; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: radial-gradient(circle at 20% 50%, rgba(0, 180, 216, 0.3), transparent 50%), radial-gradient(circle at 80% 80%, rgba(0, 119, 182, 0.4), transparent 50%); pointer-events: none; z-index: 0; }
+        
+        .container { max-width: 450px; width: 90%; position: relative; z-index: 1; }
+        .login-box { background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); padding: 3rem; border-radius: 24px; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2); border: 1px solid rgba(255, 255, 255, 0.2); }
+        
+        .logo-container { text-align: center; margin-bottom: 2rem; }
+        .logo-container img { height: 90px; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.4)); }
+        
+        h1 { color: #ffffff; text-align: center; margin-bottom: 0.5rem; font-size: 2rem; font-weight: 700; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.4); }
+        .subtitle { color: rgba(255, 255, 255, 0.9); text-align: center; margin-bottom: 2rem; font-size: 0.95rem; text-shadow: 0 1px 5px rgba(0, 0, 0, 0.3); }
+        
+        .form-group { margin-bottom: 1.5rem; }
+        .form-group label { display: block; color: #ffffff; margin-bottom: 0.5rem; font-weight: 600; font-size: 0.95rem; text-shadow: 0 1px 5px rgba(0, 0, 0, 0.3); }
+        .form-group input { width: 100%; padding: 1rem; background: rgba(255, 255, 255, 0.25); border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 12px; font-size: 1rem; color: #0f172a; font-family: 'Cairo', sans-serif; transition: all 0.3s; font-weight: 500; }
+        .form-group input:focus { outline: none; background: rgba(255, 255, 255, 0.35); border-color: rgba(255, 255, 255, 0.5); box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.1); }
+        .form-group input::placeholder { color: rgba(30, 60, 114, 0.6); }
+        
+        .btn { width: 100%; padding: 1rem; background: rgba(255, 255, 255, 0.9); border: none; border-radius: 12px; color: #0f172a; font-size: 1rem; font-weight: 700; cursor: pointer; transition: all 0.3s; }
+        .btn:hover { background: #ffffff; transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3); }
+        .btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+        
+        .links { text-align: center; margin-top: 1.5rem; }
+        .links a { color: #ffffff; text-decoration: none; font-weight: 600; transition: all 0.3s; text-shadow: 0 1px 5px rgba(0, 0, 0, 0.3); }
+        .links a:hover { opacity: 0.8; text-decoration: underline; }
+        
+        .error-message { background: rgba(220, 38, 38, 0.3); border: 1px solid rgba(220, 38, 38, 0.5); color: #ffffff; padding: 1rem; border-radius: 10px; margin-bottom: 1rem; font-weight: 600; text-align: center; display: none; }
+        .success-message { background: rgba(34, 197, 94, 0.3); border: 1px solid rgba(34, 197, 94, 0.5); color: #ffffff; padding: 1rem; border-radius: 10px; margin-bottom: 1rem; font-weight: 600; text-align: center; display: none; }
+        .loading { display: none; text-align: center; color: #ffffff; margin-top: 1rem; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="login-box">
+            <div class="logo-container">
+                <img src="logo-main.png" alt="ROAD Logo">
+            </div>
+            
+            <h1>تسجيل الدخول</h1>
+            <p class="subtitle">منصة ROAD - نظام الإبلاغ عن مشاكل الطرق</p>
+            
+            <div id="errorMessage" class="error-message"></div>
+            <div id="successMessage" class="success-message"></div>
+            
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label>البريد الإلكتروني</label>
+                    <input type="email" id="email" placeholder="example@road.sa" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>كلمة المرور</label>
+                    <input type="password" id="password" placeholder="••••••••" required>
+                </div>
+                
+                <button type="submit" class="btn" id="loginBtn">دخول</button>
+                <div class="loading" id="loading">جاري تسجيل الدخول...</div>
+            </form>
+            
+            <div class="links">
+                <a href="index.html">← العودة للصفحة الرئيسية</a>
+                <br><br>
+                <a href="register.html">ليس لديك حساب؟ سجل الآن</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Check if already logged in
+        if (API.isLoggedIn()) {
+            const user = API.getCurrentUser();
+            redirectToDashboard(user.role);
+        }
+
+        async function handleLogin(event) {
+            event.preventDefault();
+            
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            
+            // Hide messages
+            hideMessages();
+            
+            // Show loading
+            document.getElementById('loginBtn').disabled = true;
+            document.getElementById('loading').style.display = 'block';
+            
+            try {
+                const result = await API.login(email, password);
+                
+                if (result.success) {
+                    // Save user data
+                    API.setCurrentUser(result.user);
+                    
+                    // Show success message
+                    showSuccess('تم تسجيل الدخول بنجاح! جاري التحويل...');
+                    
+                    // Redirect after 1 second
+                    setTimeout(() => {
+                        redirectToDashboard(result.user.role);
+                    }, 1000);
+                } else {
+                    showError(result.message);
+                    document.getElementById('loginBtn').disabled = false;
+                    document.getElementById('loading').style.display = 'none';
+                }
+            } catch (error) {
+                showError('خطأ في الاتصال بالخادم. الرجاء المحاولة لاحقاً.');
+                document.getElementById('loginBtn').disabled = false;
+                document.getElementById('loading').style.display = 'none';
+                console.error(error);
+            }
+        }
+        
+        function redirectToDashboard(role) {
+            switch(role) {
+                case 'citizen':
+                    window.location.href = 'citizen-dashboard.html';
+                    break;
+                case 'contractor':
+                    window.location.href = 'contractor-dashboard.html';
+                    break;
+                case 'admin':
+                    window.location.href = 'admin-dashboard.html';
+                    break;
+                default:
+                    window.location.href = 'index.html';
+            }
+        }
+        
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+        }
+        
+        function showSuccess(message) {
+            const successDiv = document.getElementById('successMessage');
+            successDiv.textContent = message;
+            successDiv.style.display = 'block';
+        }
+        
+        function hideMessages() {
+            document.getElementById('errorMessage').style.display = 'none';
+            document.getElementById('successMessage').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
